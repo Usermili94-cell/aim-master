@@ -1,0 +1,34 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project ZIP
+        run: |
+          mkdir appsrc
+          unzip -q "$(find . -maxdepth 1 -name '*.zip' | head -n 1)" -d appsrc
+
+      - name: Prepare Android
+        run: |
+          cd appsrc
+          flutter create --platforms=android --org com.aimmaster .
+          flutter pub get
+          flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIM-MASTER-APK
+          path: appsrc/build/app/outputs/flutter-apk/app-release.apk
